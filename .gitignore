@@ -1,2 +1,5 @@
 
 /.idea
+/.agents
+skills-lock.json
+/src/__pycache__

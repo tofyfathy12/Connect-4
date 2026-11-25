@@ -1,4 +1,5 @@
-from config import ROWS, COLS, EMPTY
+from config import ROWS, COLS, EMPTY, MOVE_ORDER
+
 
 def build_windows():
     windows = []
@@ -52,7 +53,7 @@ class Board:
         self.heights = [0] * COLS
 
     def valid_moves(self):
-        return [i for i in self.heights if self.heights[i] < ROWS]
+        return [c for c in MOVE_ORDER if self.heights[c] < ROWS]
 
     def drop(self, col, player):
         row = self.heights[col]
@@ -60,12 +61,12 @@ class Board:
         self.grid[row][col] = player
 
     def undo(self, col):
-        row = self.heights[col]
         self.heights[col] -= 1
+        row = self.heights[col]
         self.grid[row][col] = EMPTY
 
     def is_full(self):
-        return len([i for i in self.heights if self.heights[i] == ROWS]) == COLS
+        return all(h == ROWS for h in self.heights)
 
     def disc_count(self):
         return sum(self.heights)

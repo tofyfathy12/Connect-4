@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connect 4 · 3D</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="game" id="app" data-rows="{{ rows }}" data-cols="{{ cols }}">
+
+    <div class="arena" id="arena">
+      <canvas id="board-canvas" aria-label="Interactive 3D Connect 4 board"></canvas>
+
+      <header class="hud" role="toolbar" aria-label="Game controls">
+        <h1 class="hud-title">Connect<span class="hud-four">4</span></h1>
+
+        <div class="hud-right">
+          <div class="hud-group" role="group" aria-label="Your disc color">
+            <div class="color-pick" id="color-toggle">
+              <button type="button" class="cpick is-active" data-color="red" aria-pressed="true" aria-label="Play as Red">
+                <span class="cpick-disc cpick-red" aria-hidden="true"></span>
+              </button>
+              <button type="button" class="cpick" data-color="yellow" aria-pressed="false" aria-label="Play as Yellow">
+                <span class="cpick-disc cpick-yellow" aria-hidden="true"></span>
+              </button>
+            </div>
+          </div>
+
+          <label class="depth-wrap">
+            <span class="depth-label">K</span>
+            <input id="depth-select" type="number" min="1" step="1" value="4" class="depth-sel" aria-label="Search depth K">
+          </label>
+
+          <button type="button" id="rules-btn" class="hud-btn hud-btn-icon" aria-label="Game rules" title="Game rules">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+          </button>
+
+          <button type="button" id="sound-toggle-btn" class="hud-btn hud-btn-icon" aria-pressed="true" aria-label="Mute sound" title="Toggle sound & music">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path class="sound-waves" d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path class="sound-waves" d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+          </button>
+
+          <button type="button" id="new-game-btn" class="hud-btn hud-btn-go" aria-label="New Game">New Game</button>
+        </div>
+      </header>
+
+      <button type="button" id="reset-camera-btn" class="cam-reset" title="Reset camera">↻</button>
+    </div>
+
+    <div class="tray">
+      <div class="stats">
+        <div class="stat" id="status-banner" role="status" aria-live="polite">
+          <span class="hud-dot" id="status-dot" aria-hidden="true"></span>
+          <span class="stat-lbl" id="status-text">Choose color</span>
+        </div>
+        <div class="stat-sep" aria-hidden="true"></div>
+        <div class="stat">
+          <span class="stat-disc stat-human" id="human-swatch" aria-hidden="true"></span>
+          <span class="stat-val" id="human-fours">0</span>
+        </div>
+        <div class="stat metric-heuristic" title="Positive favors AI; negative favors you">
+          <span class="stat-lbl">H</span>
+          <span class="stat-val" id="heuristic-score">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-disc stat-computer" id="computer-swatch" aria-hidden="true"></span>
+          <span class="stat-val" id="computer-fours">0</span>
+        </div>
+        <div class="stat-sep" aria-hidden="true"></div>
+        <div class="stat">
+          <span class="stat-lbl">Nodes</span>
+          <span class="stat-val" id="nodes-count">—</span>
+        </div>
+        <div class="stat">
+          <span class="stat-lbl">Time</span>
+          <span class="stat-val" id="search-time">—</span>
+        </div>
+        <button
+          type="button"
+          id="tree-toggle-btn"
+          class="hud-btn hud-btn-tree"
+          aria-expanded="false"
+          aria-controls="tree-drawer"
+        >
+          Tree <span class="tree-badge" id="tree-count-badge">0</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="error-banner" class="toast" role="alert" hidden>
+      <span id="error-text"></span>
+      <button type="button" id="error-dismiss" class="toast-x" aria-label="Dismiss">×</button>
+    </div>
+
+    <section id="tree-drawer" class="tree-panel" aria-label="Minimax search tree" hidden>
+      <div class="tree-head">
+        <h2 class="tree-title">Search Tree</h2>
+        <div class="tree-nav">
+          <button type="button" id="tree-prev-btn" class="hud-btn" disabled aria-label="Previous turn">‹ Prev</button>
+          <span class="tree-turn" id="tree-turn-label">No moves yet</span>
+          <button type="button" id="tree-next-btn" class="hud-btn" disabled aria-label="Next turn">Next ›</button>
+        </div>
+        <span class="tree-meta" id="tree-meta">K=4 · α-β</span>
+        <span class="tree-spacer"></span>
+        <button type="button" id="tree-expand-btn" class="hud-btn" disabled>Expand All</button>
+        <button type="button" id="copy-trace-btn" class="hud-btn" disabled>Copy</button>
+        <button type="button" id="close-tree-btn" class="hud-btn" aria-label="Close tree">✕</button>
+      </div>
+      <div class="tree-body" id="tree-body">
+        <p class="tree-empty">Drop a disc to see the AI's search.</p>
+      </div>
+    </section>
+
+    <dialog id="welcome-modal" class="welcome-modal" aria-labelledby="welcome-title">
+      <div class="welcome-card">
+        <h2 id="welcome-title" class="welcome-title">Welcome to Connect <span class="hud-four">4</span> · 3D</h2>
+        <p class="welcome-lead">This version plays by modified tournament rules against a Minimax + Alpha-Beta AI:</p>
+        <ul class="welcome-rules">
+          <li><strong>Play until full:</strong> The game continues until every slot on the 7×6 board is filled.</li>
+          <li><strong>Most Connect-4s wins:</strong> Every 4-in-a-row (horizontal, vertical, or diagonal) scores a point. Highest total wins.</li>
+          <li><strong>Controls:</strong> Click any 3D column or press keys <code>1</code>–<code>7</code> to drop a disc. Drag to orbit the board.</li>
+          <li><strong>AI Inspector:</strong> Choose your disc color in the top-right bar, set search depth <strong>K</strong> (≥ 1), and open <strong>Tree</strong> anytime.</li>
+        </ul>
+        <div class="welcome-footer">
+          <label class="welcome-remember">
+            <input type="checkbox" id="welcome-skip-check">
+            <span>Don't show again</span>
+          </label>
+          <button type="button" id="welcome-play-btn" class="hud-btn hud-btn-go">Start Playing</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="gameover-modal" class="welcome-modal" aria-labelledby="gameover-title">
+      <div class="welcome-card gameover-card">
+        <h2 id="gameover-title" class="gameover-title">Game Over</h2>
+        <p id="gameover-subtitle" class="gameover-sub">Board is full.</p>
+        <div class="gameover-scores">
+          <div class="gameover-score-item">
+            <span class="stat-disc stat-human" aria-hidden="true"></span>
+            <span>You</span>
+            <strong id="gameover-human">0</strong>
+          </div>
+          <span class="gameover-vs">–</span>
+          <div class="gameover-score-item">
+            <strong id="gameover-computer">0</strong>
+            <span>AI</span>
+            <span class="stat-disc stat-computer" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="gameover-actions">
+          <button type="button" id="gameover-tree-btn" class="hud-btn">Show Tree</button>
+          <button type="button" id="gameover-play-btn" class="hud-btn hud-btn-go">Play Again</button>
+        </div>
+      </div>
+    </dialog>
+
+  </div>
+
+  <script type="module" src="{{ url_for('static', filename='game.js') }}"></script>
+</body>
+</html>
