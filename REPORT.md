@@ -4,6 +4,22 @@ Yousef Walid - 23011017 <br>
 Mostafa Fathy - 23010849
 ---
 
+## How to Run
+
+1. **Create/activate a virtual environment and install dependencies** (`Flask>=3.0,<4.0` from `requirements.txt`):
+   ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate
+   pip install -r requirements.txt
+   ```
+2. **Start the Flask server:**
+   ```bash
+   python src/app.py
+   ```
+3. **Open in browser:** Navigate to `http://127.0.0.1:5000` (requires internet access for the Three.js CDN `importmap`; console Minimax trees print directly in the terminal where `src/app.py` is running).
+
+---
+
 ## 1. Data Structures & Architecture
 
 | File | Responsibility |
