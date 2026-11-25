@@ -45,9 +45,10 @@ Mostafa Fathy - 23010849
   - `w_threes = 8(1 - t) + 3t` (`8.0` early → `3.0` late): Early in the game, an unblocked 3-in-a-row threatens an immediate 4 or creates forks; late in the game (`t → 1`), fewer empty cells remain and many 3s are trapped or blocked, so their expected conversion drops to `3.0`.
   - `w_twos = 3(1 - t) + 0.5t` (`3.0` early → `0.5` late): Two-in-a-row windows represent long-term building potential in the opening (`3.0`), but by endgame (`t → 1`) they rarely have 2 free cells left to complete a 4, so they taper to `0.5` (roughly `6×` weaker than a 3).
   - `w_center = 4(1 - t)` (`4.0` early → `0.0` late): Column `3` (the center column) intersects the highest number of 4-cell windows across horizontal, vertical, and diagonal directions. Weighting it at `4.0` early breaks opening symmetry toward the center, and tapering it to `0.0` by endgame prevents the AI from overvaluing center occupancy once lines are already decided.
+  - **Fork / double-threat bonus (`w_fork = 50`):** During the same `WINDOWS` scan, `comp_threats` and `human_threats` collect distinct immediately playable empty cells (`empty_row == board.heights[empty_col]`) from unblocked 3-of-4 windows. When a player has `>= 2` simultaneous playable threat squares, the opponent can block at most one, guaranteeing a Connect-4; `50 * (len(threats) - 1)` (half of `w_fours = 100`) rewards/penalizes forks without outranking an already-completed 4.
 - **Key modeling assumptions:**
-  - **Symmetry:** Threats are scored symmetrically (`computer_totals[i] - human_totals[i]`), assuming both players benefit equally from unblocked windows.
-  - **Window independence:** Each of the `69` windows is scored independently (overlapping windows accumulate naturally, which implicitly rewards intersecting threats/forks without a separate fork pass).
+  - **Symmetry:** Threats and forks are scored symmetrically (`computer - human`), assuming both players benefit equally from unblocked windows and simultaneous playable threats.
+  - **Window independence:** Non-fork window counts are summed independently across the `69` windows, while simultaneous playable 3-in-a-row targets are deduplicated into `set`s (`comp_threats`, `human_threats`) so two windows sharing the same empty cell don't falsely count as a fork.
   - **Positive favors AI:** Positive scores favor Computer; negative scores favor Human.
 
 ### 2.3 Time & Space Complexity
@@ -129,13 +130,13 @@ Played end-to-end against the Flask + Alpha-Beta AI (`http://127.0.0.1:5000`, 21
 | Depth `K` | Outcome | Score (Human – AI) | Final Heuristic | Peak Nodes | Total Nodes | Peak Turn Time | Total AI Time |
 |---:|---|---:|---:|---:|---:|---:|---:|
 | `1` | Computer Wins | `5 – 11` | `+6000` | 8 | 111 | 0.000s | 0.000s |
-| `4` | Computer Wins | `3 – 10` | `+7000` | 406 | 2,836 | 0.006s | 0.048s |
-| `7` | Computer Wins | `4 – 5` | `+1000` | 30,247 | 100,557 | 0.449s | 1.517s |
-| `8` | Computer Wins | `2 – 3` | `+1000` | 37,751 | 232,243 | 0.572s | 3.446s |
+| `4` | Computer Wins | `3 – 10` | `+7000` | 406 | 2,836 | 0.006s | 0.045s |
+| `7` | Computer Wins | `4 – 5` | `+1000` | 30,247 | 100,557 | 0.416s | 1.428s |
+| `8` | Computer Wins | `2 – 3` | `+1000` | 37,751 | 232,243 | 0.540s | 3.258s |
 
 
 ### 4.3 Observations
-- **Center-first move ordering impact:** Searching `MOVE_ORDER` (`[3, 2, 4, 1, 5, 0, 6]`) cut `K=8` total nodes from `1,033,059` (`30.776s`) down to `232,243` (`3.446s`), nearly **9× faster**.
+- **Center-first move ordering impact:** Searching `MOVE_ORDER` (`[3, 2, 4, 1, 5, 0, 6]`) cut `K=8` total nodes from `1,033,059` (`30.776s`) down to `232,243` (`3.258s`), nearly **9.4× faster**.
 - **Exponential growth:** Even with Alpha-Beta + `MOVE_ORDER`, total nodes still scale ~`3–4×` per ply (`2,836` at `K=4` → `100,557` at `K=7` → `232,243` at `K=8`).
 
 ---
