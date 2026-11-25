@@ -50,6 +50,18 @@ Mostafa Fathy - 23010849
   - **Window independence:** Each of the `69` windows is scored independently (overlapping windows accumulate naturally, which implicitly rewards intersecting threats/forks without a separate fork pass).
   - **Positive favors AI:** Positive scores favor Computer; negative scores favor Human.
 
+### 2.3 Time & Space Complexity
+Where $b \le \text{COLS} = 7$ is the branching factor, $K$ is the search depth, and $W = 69$ is the number of 4-cell windows:
+
+| Component | Time Complexity (General) | Fixed $6 \times 7$ Board | Space Complexity |
+|---|---|---|---|
+| **Minimax + Alpha-Beta (Worst Case)** | $O(b^K \cdot \text{ROWS} \cdot \text{COLS})$ | $O(7^K)$ | $O(K)$ |
+| **Minimax + Alpha-Beta (Best Case / Optimal Ordering)** | $O(b^{K/2} \cdot \text{ROWS} \cdot \text{COLS})$ | $O(7^{K/2})$ | $O(K)$ |
+| **`evaluate(board)` (per leaf)** | $O(W + \text{ROWS}) = O(\text{ROWS} \cdot \text{COLS})$ | $O(1)$ | $O(1)$ |
+| **`Board.drop` / `Board.undo`** | $O(1)$ | $O(1)$ | $O(1)$ |
+
+- In-place `drop()` and `undo()` avoid copying `grid` at each node, keeping recursion space $O(K)$.
+
 ---
 
 ## 3. Sample Run & Minimax Tree (`K = 2`)

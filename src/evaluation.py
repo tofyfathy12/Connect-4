@@ -2,7 +2,7 @@ from config import COMPUTER, HUMAN, TERMINAL_WEIGHT, ROWS, COLS
 import board as board_module
 
 def weights(disc_count):
-    """Phase-dependent weights. These will be Tuned later."""
+    # Phase-dependent weights
     t = disc_count / 42
     w_fours = 100
     w_threes = 8 * (1 - t) + 3 * t
