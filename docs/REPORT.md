@@ -1,7 +1,7 @@
 # Connect 4 AI Agent
 
-Yousef Walid - 23011017 <br>
-Mostafa Fathy - 23010849
+Yousef Walid <br>
+Mostafa Fathy
 ---
 
 ## How to Run
@@ -156,17 +156,3 @@ Played end-to-end against the Flask + Alpha-Beta AI (`http://127.0.0.1:5000`, 21
 - **Exponential growth:** Even with Alpha-Beta + `MOVE_ORDER`, total nodes still scale ~`3–4×` per ply (`2,836` at `K=4` → `100,557` at `K=7` → `232,243` at `K=8`).
 
 ---
-
-## 6. Screenshots
-
-### Welcome & Modified Rules Modal
-![Welcome Modal](report_assets/welcome_modal.png)
-
-### Mid-Game 3D Board (`K = 4`, Move 6)
-![Mid-Game 3D Board](report_assets/midgame_k4.png)
-
-### Minimax Search Tree Inspector (`K = 4`, Move 6)
-![Minimax Search Tree Inspector](report_assets/tree_inspector_k4.png)
-
-### Game Over Modal (`K = 4`, Full 42-Disc Board)
-![Game Over Modal](report_assets/gameover_k4.png)
