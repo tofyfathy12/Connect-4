@@ -1,6 +1,6 @@
 <div align="center">
 
-# Connect 4 AI Agent
+# Connect 4
 
 **Full-Board Connect 4 with Alpha-Beta Minimax & 3D WebGL UI**
 
