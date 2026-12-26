@@ -153,5 +153,4 @@ Center-first move ordering reduced `K = 8` total nodes from `1,033,059` (`30.776
 
 | Document | Contents |
 | :--- | :--- |
-| [Technical report](REPORT.md) | Detailed data structures, heuristic rationale, sample `K = 2` trace, and difficulty analysis |
-| [Demo video](report_assets/demo.mp4) | Recorded 1280×720 walkthrough of gameplay, 3D orbit, and search tree inspector |
+| [Technical report](docs/REPORT.md) | Detailed data structures, heuristic rationale, sample `K = 2` trace, and difficulty analysis |
