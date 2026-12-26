@@ -29,6 +29,10 @@ Instead of ending on the first four-in-a-row, this variant continues until all 4
 
 ## Demo
 
+
+https://github.com/user-attachments/assets/b768a7b7-9ea7-4c6c-a236-354f2436d8f2
+
+
 ## Architecture and stack
 
 The browser UI talks to a single Flask server over JSON endpoints. The server stores the active board and depth `K` in the Flask session, invokes `Searcher` on each human move, and returns the updated grid, live heuristic score, connected-four counts, node/time stats, and a truncated search trace for the tree inspector.
